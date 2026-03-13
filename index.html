@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Bài tập sắp xếp câu tiếng Trung</title>
+
+<style>
+
+body{
+font-family: Arial;
+background:#f4f6f8;
+padding:20px;
+}
+
+h1{
+text-align:center;
+}
+
+.exercise{
+background:white;
+padding:15px;
+margin:15px 0;
+border-radius:10px;
+box-shadow:0 2px 6px rgba(0,0,0,0.1);
+}
+
+.word-bank,.drop-zone{
+display:flex;
+flex-wrap:wrap;
+gap:8px;
+padding:10px;
+min-height:40px;
+border:2px dashed #ddd;
+border-radius:8px;
+margin-bottom:10px;
+}
+
+.word{
+padding:8px 12px;
+background:#e3f2fd;
+border-radius:6px;
+cursor:grab;
+user-select:none;
+}
+
+button{
+padding:6px 12px;
+margin:3px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+}
+
+.submit{
+background:#4caf50;
+color:white;
+}
+
+.answer{
+background:#2196f3;
+color:white;
+}
+
+.translate{
+background:#e53935;
+color:white;
+}
+
+.result{
+margin-top:8px;
+font-weight:bold;
+}
+
+.correct{
+color:green;
+}
+
+.wrong{
+color:red;
+}
+
+#score{
+background:white;
+padding:15px;
+margin-top:30px;
+border-radius:10px;
+text-align:center;
+font-size:18px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>Bài tập kéo thả sắp xếp câu</h1>
+
+<div id="container"></div>
+
+<div id="score">
+<button onclick="showScore()">Xem điểm</button>
+<p id="scoreText"></p>
+</div>
+
+<script>
+
+const data=[
+
+{
+words:["我","今天","学习","学校","去"],
+answers:[
+["今天","我","去","学校","学习"],
+["我","今天","去","学校","学习"]
+],
+translation:"Hôm nay tôi đi học ở trường."
+},
+
+{
+words:["衣服","水果","我","买","商店","去","明天","和"],
+answers:[
+["明天","我","去","商店","买","水果","和","衣服"],
+["我","明天","去","商店","买","水果","和","衣服"]
+],
+translation:"Ngày mai tôi đi cửa hàng mua trái cây và quần áo."
+},
+
+{
+words:["他","看","风景","公园","去","下午"],
+answers:[
+["下午","他","去","公园","看","风景"],
+["他","下午","去","公园","看","风景"]
+],
+translation:"Buổi chiều anh ấy đi công viên ngắm cảnh."
+},
+
+{
+words:["吃饭","今天","饭馆","我们","西边","的","去"],
+answers:[
+["今天","我们","去","西边","的","饭馆","吃饭"],
+["我们","今天","去","西边","的","饭馆","吃饭"]
+],
+translation:"Hôm nay chúng tôi đi nhà hàng phía tây ăn cơm."
+},
+
+{
+words:["图书馆","我","看书","明天","她","去","和","一起"],
+answers:[
+["明天","她","和","我","一起","去","图书馆","看书"],
+["她","明天","和","我","一起","去","图书馆","看书"]
+],
+translation:"Ngày mai cô ấy cùng tôi đi thư viện đọc sách."
+},
+
+{
+words:["中国","我","明年","留学","想","去"],
+answers:[
+["明年","我","想","去","中国","留学"],
+["我","明年","想","去","中国","留学"]
+],
+translation:"Năm sau tôi muốn sang Trung Quốc du học."
+},
+
+{
+words:["老师","明天","来","学校","上课"],
+answers:[
+["明天","老师","来","学校","上课"],
+["老师","明天","来","学校","上课"]
+],
+translation:"Ngày mai giáo viên đến trường dạy học."
+},
+
+{
+words:["朋友","今天","来","吃火锅","很多","我家","晚上"],
+answers:[
+["今天","晚上","很多","朋友","来","我家","吃火锅"],
+["很多","朋友","今天","晚上","来","我家","吃火锅"]
+],
+translation:"Tối nay nhiều bạn bè đến nhà tôi ăn lẩu."
+},
+
+{
+words:["妈妈","香蕉","买","我","商店","一起","跟","来"],
+answers:[
+["我","跟","妈妈","一起","来","商店","买","香蕉"]
+],
+translation:"Tôi cùng mẹ đến cửa hàng mua chuối."
+},
+
+{
+words:["图书馆","同学们","学习","来","明天","一起"],
+answers:[
+["明天","同学们","一起来","图书馆","学习"],
+["同学们","明天","一起来","图书馆","学习"]
+],
+translation:"Ngày mai các bạn học cùng nhau đến thư viện học."
+},
+
+{
+words:["我","宿舍","回","10点","睡觉","晚上"],
+answers:[
+["晚上","10点","我","回","宿舍","睡觉"],
+["我","晚上","10点","回","宿舍","睡觉"]
+],
+translation:"10 giờ tối tôi về ký túc xá ngủ."
+},
+
+{
+words:["电视","他","家","回","看","晚上"],
+answers:[
+["晚上","他","回","家","看","电视"],
+["他","晚上","回","家","看","电视"]
+],
+translation:"Buổi tối anh ấy về nhà xem TV."
+},
+
+{
+words:["中国","我们","回","明天","工作"],
+answers:[
+["明天","我们","回","中国","工作"],
+["我们","明天","回","中国","工作"]
+],
+translation:"Ngày mai chúng tôi về Trung Quốc làm việc."
+},
+
+{
+words:["爸爸","今天","家","吃饭","不","回"],
+answers:[
+["今天","爸爸","不","回","家","吃饭"],
+["爸爸","今天","不","回","家","吃饭"]
+],
+translation:"Hôm nay bố không về nhà ăn cơm."
+},
+
+{
+words:["医院","我姐姐","明天","要","看病","去"],
+answers:[
+["明天","我姐姐","要","去","医院","看病"],
+["我姐姐","明天","要","去","医院","看病"]
+],
+translation:"Ngày mai chị gái tôi phải đi bệnh viện khám bệnh."
+},
+
+{
+words:["买","你","咖啡","今天","哪儿","去"],
+answers:[
+["今天","你","去","哪儿","买","咖啡"],
+["你","今天","去","哪儿","买","咖啡"]
+],
+translation:"Hôm nay bạn đi đâu mua cà phê?"
+},
+
+{
+words:["他们","汉语课","教学楼","去","明天","上"],
+answers:[
+["明天","他们","去","教学楼","上","汉语课"],
+["他们","明天","去","教学楼","上","汉语课"]
+],
+translation:"Ngày mai họ đến tòa nhà giảng dạy học lớp tiếng Trung."
+},
+
+{
+words:["来","工作","每天","公司","我","都"],
+answers:[
+["每天","我","都","来","公司","工作"],
+["我","每天","都","来","公司","工作"]
+],
+translation:"Mỗi ngày tôi đều đến công ty làm việc."
+},
+
+{
+words:["每天","学习","学校","都","学生们","来","汉语"],
+answers:[
+["每天","学生们","都","来","学校","学习","汉语"],
+["学生们","每天","都","来","学校","学习","汉语"]
+],
+translation:"Mỗi ngày học sinh đều đến trường học tiếng Trung."
+},
+
+{
+words:["他","作业","做","晚上","回","家"],
+answers:[
+["晚上","他","回","家","做","作业"],
+["他","晚上","回","家","做","作业"]
+],
+translation:"Buổi tối anh ấy về nhà làm bài tập."
+}
+
+]
+
+let score=0
+let answered=new Set()
+
+const container=document.getElementById("container")
+
+data.forEach((q,i)=>{
+
+const div=document.createElement("div")
+div.className="exercise"
+
+div.innerHTML=`
+<p><b>Câu ${i+1}</b></p>
+
+<div class="drop-zone" id="drop${i}"></div>
+
+<div class="word-bank" id="bank${i}"></div>
+
+<button class="submit" onclick="check(${i})">Submit</button>
+<button class="answer" onclick="showAnswer(${i})">Đáp án</button>
+<button class="translate" onclick="showTranslation(${i})">Dịch nghĩa</button>
+
+<p class="result" id="result${i}"></p>
+<p id="answer${i}"></p>
+<p id="trans${i}"></p>
+`
+
+container.appendChild(div)
+
+const bank=document.getElementById(`bank${i}`)
+
+q.words.sort(()=>Math.random()-0.5)
+
+q.words.forEach(w=>{
+const span=document.createElement("div")
+span.className="word"
+span.draggable=true
+span.textContent=w
+span.ondragstart=e=>e.dataTransfer.setData("text",w)
+bank.appendChild(span)
+})
+
+const drop=document.getElementById(`drop${i}`)
+
+drop.ondragover=e=>e.preventDefault()
+
+drop.ondrop=e=>{
+e.preventDefault()
+const text=e.dataTransfer.getData("text")
+
+const el=[...bank.children].find(x=>x.textContent===text)
+if(el) drop.appendChild(el)
+}
+
+})
+
+function getSentence(i){
+const drop=document.getElementById(`drop${i}`)
+return [...drop.children].map(x=>x.textContent)
+}
+
+function check(i){
+
+const result=document.getElementById(`result${i}`)
+
+const user=getSentence(i)
+
+const correct=data[i].answers.some(ans=>JSON.stringify(ans)==JSON.stringify(user))
+
+if(correct){
+
+result.innerHTML="✅ Đúng"
+result.className="result correct"
+
+if(!answered.has(i)){
+score++
+answered.add(i)
+}
+
+}else{
+
+result.innerHTML="❌ Sai, thử lại"
+result.className="result wrong"
+
+}
+
+}
+
+function showAnswer(i){
+document.getElementById(`answer${i}`).innerText=
+"Đáp án: "+data[i].answers[0].join(" ")
+}
+
+function showTranslation(i){
+document.getElementById(`trans${i}`).innerText=
+"Dịch: "+data[i].translation
+}
+
+function showScore(){
+document.getElementById("scoreText").innerText=
+`Điểm của bạn: ${score} / ${data.length}`
+}
+
+</script>
+
+</body>
+</html>
